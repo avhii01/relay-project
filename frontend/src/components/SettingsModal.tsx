@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { errorMessage, updateUserCredentials } from '../api';
 import { formatDateTime } from '../format';
+import { LanguageSelector } from './LanguageSelector';
 import {
   type SupportMember,
   type SupportRole,
@@ -158,9 +159,12 @@ export function SettingsModal({
   const [newMemberDept, setNewMemberDept] = useState<string>(DEPARTMENTS[0] || 'Customer Operations & Reliability');
   const [memberNotice, setMemberNotice] = useState<string | null>(null);
 
-  // Profile / Name / ID change state
+  // Profile / Name / Email / ID change state
   const [nameInput, setNameInput] = useState(user.name);
   const [nameNotice, setNameNotice] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState(user.email || '');
+  const [emailNotice, setEmailNotice] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [emailBusy, setEmailBusy] = useState(false);
   const [idInput, setIdInput] = useState(user.id);
   const [idNotice, setIdNotice] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
   const [idBusy, setIdBusy] = useState(false);
@@ -212,6 +216,34 @@ export function SettingsModal({
     onUpdateUser({ name: nameInput.trim() });
     setNameNotice('Display name updated successfully.');
     setTimeout(() => setNameNotice(null), 3000);
+  };
+
+  const handleSaveEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEmailNotice(null);
+    const trimmedEmail = emailInput.trim();
+    if (!trimmedEmail) return;
+    if (trimmedEmail.toLowerCase() === (user.email || '').toLowerCase()) {
+      setEmailNotice({ type: 'ok', text: `Email is already set to ${trimmedEmail}` });
+      return;
+    }
+    setEmailBusy(true);
+    try {
+      const res = await updateUserCredentials({
+        member_id: user.id,
+        email: trimmedEmail,
+      });
+      onUpdateUser({ email: res.member.email });
+      setEmailNotice({
+        type: 'ok',
+        text: `✓ Admin email successfully updated to "${res.member.email}" in database!`,
+      });
+      void syncTeamFromBackend(user.role, user.id);
+    } catch (err) {
+      setEmailNotice({ type: 'error', text: errorMessage(err) });
+    } finally {
+      setEmailBusy(false);
+    }
   };
 
   const handleSaveId = async (e: React.FormEvent) => {
@@ -535,12 +567,12 @@ export function SettingsModal({
                 </div>
 
                 <div className="settings-id-card" style={{ gridColumn: 'span 2' }}>
-                  <span className="settings-card-label">DECISION ENGINE &amp; GOVERNANCE</span>
+                  <span className="settings-card-label">RECOVERY ENGINE &amp; GOVERNANCE</span>
                   <span style={{ fontSize: '0.95rem', fontWeight: 600, marginTop: '4px', display: 'block', color: 'var(--ok, #1e8e3e)' }}>
-                    ✓ Deterministic Policy Engine Active (No Language Model Involved)
+                    ✓ Automated Recovery &amp; Policy Engine Active
                   </span>
                   <span className="muted small" style={{ marginTop: '4px', display: 'block' }}>
-                    All recovery steps adhere to deterministic state machine rules and verified policies.
+                    All recovery steps adhere to enterprise state machine workflows and verified policies.
                   </span>
                 </div>
               </div>
@@ -574,6 +606,37 @@ export function SettingsModal({
                     ✓ {nameNotice}
                   </div>
                 )}
+              </section>
+
+              <hr style={{ border: 'none', borderTop: '1px solid var(--border-light, #e8eaed)', margin: '20px 0' }} />
+
+              <section className="settings-section">
+                <h4 className="settings-section-title">Change Work / Admin Email Address</h4>
+                <p className="muted small">
+                  Update your operator email address. System alerts, ticket notifications, and escalation digests will be routed here.
+                </p>
+                {emailNotice && (
+                  <div
+                    className={emailNotice.type === 'ok' ? 'notice google-notice' : 'inline-error'}
+                    style={{ margin: '12px 0' }}
+                  >
+                    {emailNotice.text}
+                  </div>
+                )}
+                <form onSubmit={handleSaveEmail} style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '10px', flexWrap: 'wrap' }}>
+                  <input
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder="Enter new operator email (e.g. operator@relay.corp)"
+                    className="google-input"
+                    style={{ flex: 1, minWidth: '220px', maxWidth: '380px' }}
+                    required
+                  />
+                  <button type="submit" className="btn btn--primary btn--sm" disabled={emailBusy || !emailInput.trim()}>
+                    {emailBusy ? 'Saving Email…' : 'Save Email'}
+                  </button>
+                </form>
               </section>
 
               <hr style={{ border: 'none', borderTop: '1px solid var(--border-light, #e8eaed)', margin: '20px 0' }} />
@@ -715,6 +778,14 @@ export function SettingsModal({
                       onChange={(e) => setSoundAlerts(e.target.checked)}
                       style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                     />
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div>
+                      <strong>Language &amp; Locale Preference</strong>
+                      <div className="muted small">Choose your preferred display language for the console</div>
+                    </div>
+                    <LanguageSelector variant="select" />
                   </div>
                 </div>
               </section>

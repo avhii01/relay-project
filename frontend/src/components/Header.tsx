@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AppConfig } from '../types';
 import type { AdminUser } from './SettingsModal';
+import { useLanguage } from '../i18n';
+import { LanguageSelector } from './LanguageSelector';
 
 interface Props {
   config: AppConfig | null;
@@ -37,6 +39,7 @@ export function Header({
   onSearchChange,
   authenticated = Boolean(currentUser),
 }: Props) {
+  const { t } = useLanguage();
   const [isLauncherOpen, setIsLauncherOpen] = useState(false);
   const launcherRef = useRef<HTMLDivElement>(null);
 
@@ -334,8 +337,10 @@ export function Header({
           </span>
         </div>
 
-        {/* Right Navigation: Operator Profile Pill with ID, Settings Button, Sign Out Button */}
+        {/* Right Navigation: Language Picker, Operator Profile Pill with ID, Settings Button, Sign Out Button */}
         <div className="google-header__right">
+          <LanguageSelector variant="compact" />
+
           {authenticated && currentUser && onOpenSettings && (
             <button
               type="button"
@@ -362,7 +367,7 @@ export function Header({
               title="Open Personal & Operator Settings"
               aria-label="Open Settings"
             >
-              ⚙️ Settings
+              ⚙️ {t('settings')}
             </button>
           )}
 
@@ -373,7 +378,7 @@ export function Header({
               onClick={onSignOut}
               aria-label="Sign out"
             >
-              Sign out
+              {t('signOut')}
             </button>
           )}
         </div>

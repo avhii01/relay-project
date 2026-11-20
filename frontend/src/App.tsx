@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { isPageReload } from './session';
 import { API_URL, adminSignIn, errorMessage, getConfig, listOrders, listTickets } from './api';
+import { useLanguage } from './i18n';
 import { Header } from './components/Header';
 import { OrderQueue } from './components/OrderQueue';
 import { OrderWorkspace } from './components/OrderWorkspace';
@@ -315,6 +316,7 @@ interface OperationsDashboardProps {
 }
 
 function OperationsDashboard({ onSignOut, currentUser, onUpdateUser }: OperationsDashboardProps) {
+  const { t } = useLanguage();
   const [view, setView] = useState<View>('orders');
   const config = usePolling(getConfig, 'config', null);
   const orders = usePolling(listOrders, 'orders', ORDERS_POLL_MS);
@@ -338,7 +340,7 @@ function OperationsDashboard({ onSignOut, currentUser, onUpdateUser }: Operation
     setView(targetView);
     setSelectedTicketId(null);
     safeScrollToTop();
-    addAction('Auth', `Navigated to ${targetView === 'orders' ? 'Orders & Recovery' : 'Support Tickets Queue'}`);
+    addAction('Auth', `Navigated to ${targetView === 'orders' ? 'Orders & Recovery' : 'Total Tickets'}`);
   };
 
   const addAction = (category: OperatorAction['category'], description: string) => {
@@ -534,17 +536,18 @@ function OperationsDashboard({ onSignOut, currentUser, onUpdateUser }: Operation
           aria-pressed={view === 'orders'}
           onClick={() => setView('orders')}
         >
-          Orders &amp; recovery
+          {t('ordersAndRecovery')}
         </button>
         <button
           type="button"
           className={`view-tab ${view === 'tickets' ? 'is-active' : ''}`}
           aria-pressed={view === 'tickets'}
+          aria-label={`Support tickets - Total tickets${tickets.data?.length ? ` (${tickets.data.length})` : ''}`}
           onClick={() => {
             setView('tickets');
           }}
         >
-          Support tickets
+          {t('totalTickets')}
           {tickets.data && tickets.data.length > 0 && <span className="count">{tickets.data.length}</span>}
         </button>
       </nav>

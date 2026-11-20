@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { formatDateTime, humanize } from '../format';
+import { useLanguage } from '../i18n';
 import type { TicketListItem } from '../types';
 import { EmptyState, ErrorState, Skeleton } from './States';
 import { StatusChip, getOperationalTicketStatus } from './StatusChip';
@@ -20,19 +21,20 @@ const DEPT_ICONS: Record<string, string> = {
   'Customer Support Operations': '🎧',
 };
 
-const FILTER_TABS: { value: string; label: string }[] = [
-  { value: 'all', label: 'All Tickets' },
-  { value: 'awaiting', label: 'New Tickets' },
-  { value: 'working', label: 'Working' },
-  { value: 'on_hold', label: 'On Hold' },
-  { value: 'awaiting_caller', label: 'Waiting for Caller' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'escalated', label: 'Escalated' },
-];
-
 export function TicketQueue({ tickets, loading, error, selectedId, onSelect, onRetry }: Props) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+
+  const filterTabs = [
+    { value: 'all', label: t('filterAll') },
+    { value: 'awaiting', label: t('filterNew') },
+    { value: 'working', label: t('filterWorking') },
+    { value: 'on_hold', label: t('filterHold') },
+    { value: 'awaiting_caller', label: t('filterWaiting') },
+    { value: 'resolved', label: t('filterResolved') },
+    { value: 'escalated', label: t('filterEscalated') },
+  ];
 
   const filteredTickets = useMemo(() => {
     if (!tickets) return [];
@@ -93,21 +95,21 @@ export function TicketQueue({ tickets, loading, error, selectedId, onSelect, onR
 
         {/* Google Cloud Overview KPI Cards */}
         <div className="google-kpi-strip">
-          <div className="google-kpi-card" onClick={() => setStatusFilter('all')}>
-            <span className="google-kpi-label">TOTAL TICKETS</span>
-            <span className="google-kpi-val" style={{ color: 'var(--accent, #1a73e8)' }}>{stats.total} active</span>
+          <div className="google-kpi-card" onClick={() => setStatusFilter('all')} role="button" tabIndex={0}>
+            <span className="google-kpi-label">{t('kpiTotal')}</span>
+            <span className="google-kpi-val" style={{ color: 'var(--accent, #1a73e8)' }}>{stats.total} {t('kpiActive')}</span>
           </div>
-          <div className="google-kpi-card" onClick={() => setStatusFilter('awaiting')}>
-            <span className="google-kpi-label">NEW TICKETS</span>
-            <span className="google-kpi-val" style={{ color: '#f29900' }}>{stats.awaiting} pending</span>
+          <div className="google-kpi-card" onClick={() => setStatusFilter('awaiting')} role="button" tabIndex={0}>
+            <span className="google-kpi-label">{t('kpiNew')}</span>
+            <span className="google-kpi-val" style={{ color: '#f29900' }}>{stats.awaiting} {t('kpiPending')}</span>
           </div>
-          <div className="google-kpi-card" onClick={() => setStatusFilter('working')}>
-            <span className="google-kpi-label">IN PROGRESS</span>
-            <span className="google-kpi-val" style={{ color: '#1a73e8' }}>{stats.working} active</span>
+          <div className="google-kpi-card" onClick={() => setStatusFilter('working')} role="button" tabIndex={0}>
+            <span className="google-kpi-label">{t('kpiInProgress')}</span>
+            <span className="google-kpi-val" style={{ color: '#1a73e8' }}>{stats.working} {t('kpiActive')}</span>
           </div>
-          <div className="google-kpi-card" onClick={() => setStatusFilter('resolved')}>
-            <span className="google-kpi-label">RESOLVED</span>
-            <span className="google-kpi-val" style={{ color: '#1e8e3e' }}>{stats.resolved} done</span>
+          <div className="google-kpi-card" onClick={() => setStatusFilter('resolved')} role="button" tabIndex={0}>
+            <span className="google-kpi-label">{t('kpiResolved')}</span>
+            <span className="google-kpi-val" style={{ color: '#1e8e3e' }}>{stats.resolved} {t('kpiDone')}</span>
           </div>
         </div>
 
@@ -131,7 +133,7 @@ export function TicketQueue({ tickets, loading, error, selectedId, onSelect, onR
           </div>
 
           <div className="google-filter-chips">
-            {FILTER_TABS.map((tab) => (
+            {filterTabs.map((tab) => (
               <button
                 key={tab.value}
                 type="button"
@@ -170,10 +172,10 @@ export function TicketQueue({ tickets, loading, error, selectedId, onSelect, onR
           </div>
           <div>
             <h2 id="ticket-queue-title" className="panel__title" style={{ fontSize: '1.25rem', margin: 0, fontWeight: 700 }}>
-              Support Tickets Queue {tickets && <span className="count">{tickets.length}</span>}
+              {t('totalTicketsTitle')} {tickets && <span className="count">{tickets.length}</span>}
             </h2>
             <span className="muted small">
-              Google Cloud Console Operations · Select any ticket to inspect, assign, or resolve.
+              {t('totalTicketsDesc')}
             </span>
           </div>
         </div>

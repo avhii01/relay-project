@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { isPageReload } from '../session';
+import { LanguageSelector } from './LanguageSelector';
 import {
   ApiError,
   createConversation as createCustomerConversation,
@@ -595,13 +596,18 @@ function SupportWorkspace({
 
 function SupportHeader({ subtitle }: { subtitle: string }) {
   return (
-    <header className="app-header support-header slds-support-header">
-      <div className="app-header__title">
-        <div className="slds-app-badge" aria-hidden="true">☁️</div>
-        <h1>Relay</h1>
-        <span className="app-header__subtitle">{subtitle}</span>
+    <header className="app-header support-header slds-support-header" style={{ position: 'relative' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="app-header__title">
+          <div className="slds-app-badge" aria-hidden="true">☁️</div>
+          <h1>Relay</h1>
+          <span className="app-header__subtitle">{subtitle}</span>
+        </div>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
+          <LanguageSelector variant="compact" />
+        </div>
       </div>
-      <p className="app-header__note">
+      <p className="app-header__note" style={{ marginTop: '8px' }}>
         Policy guidance is retrieved from a small, versioned knowledge base. Order, payment, inventory and
         shipping state is always read from the live service APIs. The chatbot cannot approve refunds.
       </p>
